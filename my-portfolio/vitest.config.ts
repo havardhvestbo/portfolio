@@ -7,6 +7,8 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  // postcss.config.mjs is written for Next, and Vite cannot read it. Tests do not need styles.
+  css: { postcss: { plugins: [] } },
   test: {
     setupFiles: ["./vitest.setup.ts"],
   },

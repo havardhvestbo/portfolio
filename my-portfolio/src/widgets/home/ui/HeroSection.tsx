@@ -1,120 +1,101 @@
 "use client";
 
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { ProfileFrame } from "@/shared/ui/ProfileFrame";
-import { fadeUpVariants, fadeUpTransition, scaleInVariants } from "@/shared/lib/animations";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import type { PersonalInfo } from "@/entities/portfolio/model/portfolio";
+import { useDayNight } from "@/features/theme-toggle/model/use-day-night";
+import { shortName } from "@/shared/lib/short-name";
+import { useStillness } from "@/shared/lib/use-stillness";
+import { Landscape } from "@/shared/ui/Landscape";
+import styles from "./HeroSection.module.css";
 
-type HeroSectionProps = {
-  personalInfo: PersonalInfo;
-};
+const RINGED: Record<string, string> = { å: "a", Å: "A" };
 
-export function HeroSection({ personalInfo }: HeroSectionProps) {
-  const titleParts = ["Håvard", "Developer", "Technologist"];
+export function HeroSection({ personalInfo }: { personalInfo: PersonalInfo }) {
+  const { toggle, label } = useDayNight();
+  const still = useStillness();
+  const { scrollY } = useScroll();
+  const sink = useTransform(scrollY, (scrolled) => (still ? 0 : scrolled * 0.42));
+
+  const slotRef = useRef<HTMLSpanElement>(null);
+  const sunRef = useRef<HTMLSpanElement>(null);
+  const moonRef = useRef<HTMLSpanElement>(null);
+  const switchRef = useRef<HTMLButtonElement>(null);
+
+  const words = shortName(personalInfo.name);
+  const ringIndex = [...words.join("")].findIndex((letter) => letter in RINGED);
   const statusLabel = personalInfo.status ?? personalInfo.availabilityLabel;
 
+  // The button lives outside the heading, so keep it on top of the ring it switches.
+  useEffect(() => {
+    const slot = slotRef.current;
+    const button = switchRef.current;
+    const stage = button?.offsetParent;
+    if (!slot || !button || !stage) return;
+
+    const place = () => {
+      const size = parseFloat(getComputedStyle(slot).fontSize);
+      const letter = slot.offsetParent as HTMLElement | null;
+      const name = slot.closest("h1");
+      if (!letter || !name) return;
+      const letterBox = letter.getBoundingClientRect();
+      const stageBox = stage.getBoundingClientRect();
+      const baseline = name.offsetTop + letter.offsetTop + slot.offsetTop;
+      button.style.left = `${letterBox.left - stageBox.left + slot.offsetLeft - size * 0.15}px`;
+      button.style.top = `${baseline - size * 0.655}px`;
+      button.style.width = button.style.height = `${Math.max(48, size * 0.26)}px`;
+    };
+
+    place();
+    document.fonts?.ready.then(place);
+    const observer = new ResizeObserver(place);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section
-      className="hero-diagonals relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden pt-3 md:pt-5"
-      id="top"
-    >
-      <div className="hero-layout mx-auto grid w-full max-w-[1440px] items-center gap-14 px-6 pb-24 lg:grid-cols-[minmax(0,0.66fr)_minmax(340px,0.34fr)] lg:px-20 2xl:max-w-[1560px]">
-        <div className="max-w-[46rem]">
-          <motion.div
-            variants={fadeUpVariants}
-            initial="initial"
-            animate="animate"
-            className="inline-flex items-center gap-3 rounded-full border border-[var(--border-light)] bg-[var(--bg-secondary)] px-4 py-2 text-[13px] uppercase tracking-[0.08em] text-muted"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--available-dot)]" />
-            {statusLabel}
-          </motion.div>
+    <section id="top" className={styles.hero} data-surface="sky">
+      <Landscape className={styles.stage} sunRef={sunRef} moonRef={moonRef}>
+        <motion.h1 className={styles.name} style={{ y: sink }}>
+          <span className="sr-only">{personalInfo.name}</span>
+          <span aria-hidden="true" className={styles.letters}>
+            {words.map((word, wordIndex) => {
+              const offset = words.slice(0, wordIndex).join("").length;
+              return (
+                <span key={word} className={styles.word}>
+                  {[...word].map((letter, index) => (
+                    <span key={index} className={letter === "ø" ? `${styles.letter} ${styles.slashed}` : styles.letter} style={{ "--i": offset + index } as CSSProperties}>
+                      {offset + index === ringIndex ? RINGED[letter] : letter}
+                      {offset + index === ringIndex && (
+                        <span ref={slotRef} className={styles.slot}>
+                          <span className={styles.sunrise}>
+                            <span ref={sunRef} className={styles.sun} />
+                            <span ref={moonRef} className={styles.moon} />
+                          </span>
+                        </span>
+                      )}
+                    </span>
+                  ))}
+                </span>
+              );
+            })}
+          </span>
+        </motion.h1>
+        {ringIndex >= 0 && <button ref={switchRef} type="button" onClick={toggle} aria-label={label} title={label} className={styles.sunSwitch} />}
+      </Landscape>
 
-          <div className="mt-8 space-y-2">
-            <motion.h1
-              variants={fadeUpVariants}
-              initial="initial"
-              animate="animate"
-              transition={{ ...fadeUpTransition, delay: 0.1 }}
-              className="font-serif text-5xl font-normal leading-[1.03] tracking-[-0.03em] text-foreground md:text-6xl lg:text-[4.25rem] xl:text-[4.75rem]"
-            >
-              {titleParts[0]}
-            </motion.h1>
-            <motion.p
-              variants={fadeUpVariants}
-              initial="initial"
-              animate="animate"
-              transition={{ ...fadeUpTransition, delay: 0.18 }}
-              className="font-serif text-5xl font-normal italic leading-[1.03] tracking-[-0.03em] text-primary md:text-6xl lg:text-[4.25rem] xl:text-[4.75rem]"
-            >
-              {titleParts[1]} <span className="not-italic text-muted">&amp;</span>
-            </motion.p>
-            <motion.p
-              variants={fadeUpVariants}
-              initial="initial"
-              animate="animate"
-              transition={{ ...fadeUpTransition, delay: 0.26 }}
-              className="font-serif text-5xl font-normal leading-[1.03] tracking-[-0.03em] text-copy md:text-6xl lg:text-[4.25rem] xl:text-[4.75rem]"
-            >
-              {titleParts[2]}
-            </motion.p>
-          </div>
-
-          <motion.p
-            variants={fadeUpVariants}
-            initial="initial"
-            animate="animate"
-            transition={{ ...fadeUpTransition, delay: 0.34 }}
-            className="mt-8 max-w-[36rem] text-[1.125rem] leading-8 text-copy"
-          >
-            {personalInfo.description}
-          </motion.p>
-
-          <motion.div
-            variants={fadeUpVariants}
-            initial="initial"
-            animate="animate"
-            transition={{ ...fadeUpTransition, delay: 0.42 }}
-            className="mt-10 flex flex-wrap gap-4"
-          >
-            <Link href="/#projects" className="editorial-button-primary">
-              View projects
-            </Link>
-            <Link href="/#contact" className="editorial-button-secondary">
-              Get in touch
-            </Link>
-          </motion.div>
+      <div data-surface="ground" className={styles.intro}>
+        <p className={styles.lead}>{personalInfo.title}</p>
+        <div className={styles.aside}>
+          <p className={styles.status}>
+            <strong>{statusLabel}</strong>
+            {personalInfo.location}
+          </p>
+          <a href="#projects" className="button button-sun">
+            See my work
+          </a>
         </div>
-
-        <motion.div
-          variants={scaleInVariants}
-          initial="initial"
-          animate="animate"
-          className="flex flex-col items-center justify-center gap-6"
-        >
-          <ProfileFrame
-            image={personalInfo.image}
-            imageAlt={personalInfo.imageAlt}
-            fallbackName={personalInfo.name}
-          />
-          <div className="text-center">
-            <p className="font-serif text-[15px] italic text-copy">{personalInfo.location}</p>
-            <p className="mt-2 text-[12px] uppercase tracking-[0.16em] text-muted">
-              NTNU · {personalInfo.nextRole?.company ?? "Portfolio"}
-            </p>
-          </div>
-        </motion.div>
       </div>
-
-      <a
-        href="#about"
-        aria-label="Scroll to About section"
-        className="hero-scroll-indicator absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] uppercase tracking-[0.1em] text-muted"
-      >
-        <span>Scroll</span>
-        <span className="h-8 w-px bg-[linear-gradient(180deg,var(--text-muted),transparent)]" />
-      </a>
     </section>
   );
 }

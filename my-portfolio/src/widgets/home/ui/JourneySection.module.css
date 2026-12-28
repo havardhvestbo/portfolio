@@ -1,0 +1,168 @@
+.journey {
+  position: relative;
+  display: grid;
+  background: var(--sea);
+  color: var(--ink);
+}
+
+.map,
+.steps {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.map {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.place {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--ink);
+  font-family: var(--font-saira), "Arial Narrow", sans-serif;
+  font-size: clamp(1.375rem, 2.1vw, 2rem);
+  font-stretch: 60%;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-stroke: 6px var(--land);
+  paint-order: stroke fill;
+  will-change: transform;
+}
+
+.steps {
+  position: relative;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+
+.steps > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps a {
+  pointer-events: auto;
+}
+
+.intro,
+.stop,
+.outro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(100%, 470px);
+}
+
+.intro {
+  min-height: 100svh;
+  width: min(100%, 46vw);
+}
+
+.intro p {
+  margin-top: 26px;
+  font-size: 1.25rem;
+}
+
+.stop {
+  min-height: 92svh;
+}
+
+.outro {
+  min-height: 74svh;
+}
+
+/* A station sign. */
+.sign {
+  display: grid;
+  gap: 12px;
+  padding: clamp(24px, 2.2vw, 36px);
+  border-radius: var(--window);
+  background: var(--ground);
+  color: var(--ground-ink);
+}
+
+.period {
+  color: var(--sun);
+  font-weight: 650;
+}
+
+.role {
+  margin-top: 6px;
+  font-size: 1.1875rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.organisation,
+.summary {
+  color: var(--ground-soft);
+}
+
+.organisation {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.summary {
+  color: var(--ground-ink);
+}
+
+@media (max-width: 900px) and (max-aspect-ratio: 1/1) {
+  .intro {
+    justify-content: flex-start;
+    width: 100%;
+    padding-top: calc(var(--header) + 28px);
+  }
+
+  .stop {
+    justify-content: flex-end;
+    padding-bottom: 28px;
+  }
+
+  .outro {
+    justify-content: flex-end;
+    padding-bottom: 48px;
+  }
+
+  .sign {
+    gap: 8px;
+    padding: 22px 24px 26px;
+  }
+}
+
+/* A phone on its side: smaller signs, centred in the space below the header. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .intro,
+  .stop,
+  .outro {
+    padding-top: var(--header);
+  }
+
+  .sign {
+    gap: 6px;
+    padding: 18px 24px;
+  }
+
+  .sign h3 {
+    font-size: 2.25rem;
+  }
+
+  .role {
+    margin-top: 0;
+    font-size: 1rem;
+  }
+}

@@ -1,144 +1,119 @@
 import type { Metadata } from "next";
-import {
-  getEducation,
-  getExperiences,
-  getSkills,
-  loadPortfolioData,
-} from "@/entities/portfolio/api/portfolio-api";
-import type { Education, Skill } from "@/entities/portfolio/model/portfolio";
-import { TimelineEntry } from "@/entities/experience/ui/TimelineEntry";
-import { CardSurface } from "@/shared/ui/CardSurface";
-import { PageTransition } from "@/shared/ui/PageTransition";
-import { SectionHeading } from "@/shared/ui/SectionHeading";
-import { TechPill } from "@/shared/ui/TechPill";
+import { getPortfolioSnapshot, loadPortfolioData } from "@/entities/portfolio/api/portfolio-api";
+import { formatPeriod, parsePeriod } from "@/entities/portfolio/lib/period";
+import { Unavailable } from "@/shared/ui/Unavailable";
+import styles from "@/widgets/cv/ui/CvPage.module.css";
+import { PrintButton } from "@/widgets/cv/ui/PrintButton";
+import { TravelledLine } from "@/widgets/cv/ui/TravelledLine";
 
 export const metadata: Metadata = {
   title: "CV",
-  description: "Håvard's professional experience, education, and skills.",
+  description: "Håvard Vestbø’s experience, two NTNU degrees and the skills behind his full-stack work.",
 };
 
-function formatCategoryLabel(category: string) {
-  return category.replace(/([A-Z])/g, " $1").replace(/^./, (value) => value.toUpperCase()).trim();
-}
+const SKILL_GROUPS = { frontend: "Frontend", backend: "Backend", database: "Databases", languages: "Languages", tools: "Tools" } as const;
 
-function EducationCard({ education }: { education: Education }) {
+type StopProps = {
+  period: string;
+  title: string;
+  where: (string | undefined)[];
+  description?: string;
+  technologies?: string[];
+  note?: string;
+};
+
+function Stop({ period, title, where, description, technologies, note }: StopProps) {
+  const ongoing = parsePeriod(period)?.end === undefined;
+
   return (
-    <CardSurface hover className="p-6 md:p-7">
-      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-        <div>
-          <p className="section-kicker">Education</p>
-          <h3 className="mt-3 text-[1.125rem] font-medium leading-7 text-foreground">{education.degree}</h3>
-          <p className="mt-1 text-sm uppercase tracking-[0.12em] text-copy">{education.institution}</p>
-        </div>
-        <span className="text-sm text-muted">{education.period}</span>
+    <li className={ongoing ? `${styles.stop} ${styles.now}` : styles.stop}>
+      <p className={styles.period}>{formatPeriod(period)}</p>
+      <div>
+        <h3 className="display display-sm">{title}</h3>
+        <p className={styles.where}>{where.filter(Boolean).join(", ")}</p>
+        {description ? <p className={styles.what}>{description}</p> : null}
+        {technologies?.length ? <p className={styles.with}>{technologies.join(", ")}</p> : null}
+        {note ? <p className={styles.with}>{note}</p> : null}
       </div>
-
-      {education.description && (
-        <p className="mt-4 text-sm leading-7 text-copy">{education.description}</p>
-      )}
-
-      {education.gpa && (
-        <p className="mt-2 text-sm text-muted">GPA: {education.gpa}</p>
-      )}
-    </CardSurface>
+    </li>
   );
 }
 
 export default async function CVPage() {
-  const [experiences, education, skills] = await Promise.all([
-    loadPortfolioData("CV experience data", () => getExperiences(), []),
-    loadPortfolioData("CV education data", () => getEducation(), []),
-    loadPortfolioData("CV skills data", () => getSkills(), []),
-  ]);
+  const snapshot = await loadPortfolioData("CV data", () => getPortfolioSnapshot(), null);
 
-  const groupedSkills = skills.reduce<Record<string, Skill[]>>((accumulator, skill) => {
-    accumulator[skill.category] = accumulator[skill.category] ?? [];
-    accumulator[skill.category].push(skill);
-    return accumulator;
-  }, {});
+  if (!snapshot) return <Unavailable title="CV" />;
+
+  const { personalInfo, experiences, education, skills } = snapshot;
 
   return (
-    <PageTransition>
-      <div className="editorial-section">
-        <div className="editorial-container space-y-16">
-          <SectionHeading
-            eyebrow="Curriculum Vitae"
-            title="Experience, education, and skills"
-            intro="A fuller record of the work, studies, and technical areas that shape how I approach software projects."
-          />
-
-          <section className="space-y-8">
-            <SectionHeading
-              eyebrow="Timeline"
-              title="Experience"
-              intro="Roles that developed my communication, adaptability, and ability to contribute in teams."
-            />
-
-            <div className="space-y-8">
-              {experiences.map((experience) => (
-                <TimelineEntry
-                  key={experience.id}
-                  align={experience.id === "bouvet-asa" ? "right" : "left"}
-                  period={experience.period}
-                  title={experience.title}
-                  subtitle={experience.company}
-                  description={experience.description}
-                  eyebrow={experience.type}
-                  technologies={experience.technologies}
-                  featured={experience.id === "bouvet-asa"}
-                />
-              ))}
-
-              {experiences.length === 0 && (
-                <p className="text-muted">Experience data is unavailable right now.</p>
-              )}
-            </div>
-          </section>
-
-          <section className="space-y-8">
-            <SectionHeading eyebrow="Study" title="Education" />
-            <div className="grid gap-6 lg:grid-cols-2">
-              {education.map((entry) => (
-                <EducationCard key={entry.id} education={entry} />
-              ))}
-
-              {education.length === 0 && (
-                <p className="text-muted">Education data is unavailable right now.</p>
-              )}
-            </div>
-          </section>
-
-          <section className="space-y-8">
-            <SectionHeading eyebrow="Capabilities" title="Skills" />
-            <div className="grid gap-6 md:grid-cols-2">
-              {Object.entries(groupedSkills).map(([category, categorySkills]) => (
-                <CardSurface key={category} className="p-6 md:p-7">
-                  <p className="section-kicker">{formatCategoryLabel(category)}</p>
-                  <h3 className="mt-3 text-[1.125rem] font-medium leading-7 text-foreground">
-                    {formatCategoryLabel(category)}
-                  </h3>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {categorySkills.map((skill) => (
-                      <TechPill key={skill.name}>
-                        {skill.name}
-                        {skill.level && (
-                          <span className="ml-1 text-[11px] uppercase tracking-[0.1em] text-muted">
-                            {skill.level}
-                          </span>
-                        )}
-                      </TechPill>
-                    ))}
-                  </div>
-                </CardSurface>
-              ))}
-
-              {skills.length === 0 && (
-                <p className="text-muted">Skill data is unavailable right now.</p>
-              )}
-            </div>
-          </section>
+    <div data-surface="paper">
+      <div className="wrap">
+        <div className="page-head">
+          <h1 className="display page-title">CV</h1>
+          <div className={styles.headline}>
+            <p className="prose-lead">
+              {personalInfo.name}
+              <br />
+              {personalInfo.status ?? personalInfo.availabilityLabel}, {personalInfo.location}
+              <br />
+              <a href={`mailto:${personalInfo.email}`} className="underline underline-offset-4">
+                {personalInfo.email}
+              </a>
+            </p>
+            <PrintButton />
+          </div>
         </div>
+
+        <section className={styles.part}>
+          <h2 className="display display-lg">Experience</h2>
+          <ol className={styles.stops}>
+            <TravelledLine />
+            {experiences.map((job) => (
+              <Stop key={job.id} period={job.period} title={job.title} where={[job.company, job.location]} description={job.description} technologies={job.technologies} />
+            ))}
+          </ol>
+        </section>
+
+        <section className={styles.part}>
+          <h2 className="display display-lg">Education</h2>
+          <ol className={styles.stops}>
+            <TravelledLine />
+            {education.map((study) => (
+              <Stop
+                key={study.id}
+                period={study.period}
+                title={study.degree}
+                where={[study.institution, study.location]}
+                description={study.description}
+                note={study.gpa ? `GPA ${study.gpa}` : undefined}
+              />
+            ))}
+          </ol>
+        </section>
+
+        <section className={styles.part}>
+          <h2 className="display display-lg">Skills</h2>
+          <div className={styles.skills}>
+            {Object.entries(SKILL_GROUPS).map(([category, label]) => {
+              const group = skills.filter((skill) => skill.category === category);
+              return group.length ? (
+                <div key={category}>
+                  <h3 className="display display-sm">{label}</h3>
+                  <ul>
+                    {group.map((skill) => (
+                      <li key={skill.name}>
+                        {skill.name}
+                        <span>{skill.level}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null;
+            })}
+          </div>
+        </section>
       </div>
-    </PageTransition>
+    </div>
   );
 }

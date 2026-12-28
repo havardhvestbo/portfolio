@@ -1,0 +1,42 @@
+.waiting {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  background: var(--paper);
+}
+
+.track {
+  position: relative;
+  width: min(300px, 62vw);
+  height: 8px;
+  border-radius: 8px;
+  background: var(--paper-deep);
+}
+
+.train {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  width: 96px;
+  height: 26px;
+  border-radius: 8px 20px 5px 5px;
+  background:
+    repeating-linear-gradient(90deg, #0c2329 0 13px, transparent 13px 18px) 9px 7px / 66px 9px no-repeat,
+    var(--signal);
+  animation: shuttle 2.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+
+@keyframes shuttle {
+  0% {
+    transform: translateX(-60%);
+    opacity: 0;
+  }
+  22%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(min(264px, 62vw - 36px));
+    opacity: 0;
+  }
+}

@@ -7,13 +7,13 @@ internal static class PersonalInfoSeed
     public static PersonalInfo Create() => new()
     {
         Name = "Håvard Hetland Vestbø",
-        Title = "Fullstack developer, NTNU graduate, and future consultant at Bouvet",
-        Description = "Fullstack developer with a passion for building thoughtful digital experiences. BSc Computer Engineering, MSc Management of Technology at NTNU.",
+        Title = "I’m a full-stack developer at Bouvet who cares about making technology feel simple and useful.",
+        Description = "I build digital products that are easier to use, easier to maintain, and better for the people behind them.",
         Status = "Developer at Bouvet ASA",
         Email = "havardvestbo@icloud.com",
         Location = "Oslo, Norway",
         AvailabilityLabel = "Developer at Bouvet ASA",
-        Image = "/me.jpeg",
+        Image = "/profile.png",
         ImageAlt = "Portrait of Håvard",
         Social = new Dictionary<string, SocialLink>
         {
@@ -22,20 +22,14 @@ internal static class PersonalInfoSeed
         },
         HighlightMetric = new HighlightMetric
         {
-            Value = "5+",
-            Label = "Years building and shipping software"
-        },
-        NextRole = new NextRole
-        {
-            Company = "Bouvet",
-            Start = "August 2026",
-            Label = "Starting at Bouvet consultancy"
+            Value = "2",
+            Label = "NTNU degrees spanning engineering and technology management"
         },
         AboutParagraphs =
         [
-            "I’m from Varhaug on Norway’s west coast and currently finishing an MSc in Management of Technology after completing a BSc in Computer Engineering at NTNU. I enjoy the overlap between solid engineering practice, product thinking, and the human side of building software.",
-            "My most formative recent experience was at Bouvet ASA, where I worked on a client project for Bane NOR and contributed accessible, maintainable frontend features in React, React Router, and TypeScript alongside designers and backend developers.",
-            "I’m at my best when I can combine careful implementation with structure, clarity, and momentum; writing good code, collaborating well, and helping ideas move from rough concept to something real and useful."
+            "I grew up in Varhaug on Norway’s west coast. At NTNU, I studied computer engineering and then management of technology, a combination that changed how I think about building software: the implementation matters, but so does the problem it solves.",
+            "At Bouvet, I worked with a team on a Bane NOR client project, building accessible frontend features with React Router and TypeScript. Working alongside designers and backend developers taught me to ask better questions, communicate clearly, and think beyond my part of the codebase.",
+            "Today I’m a developer at Bouvet in Oslo. I like the work where engineering, product thinking, and collaboration meet — taking a complicated idea and making it useful to someone."
         ],
         Technologies =
         [

@@ -4,120 +4,112 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NavLink, SocialLink } from "@/entities/portfolio/model/portfolio";
-import { ThemeToggle } from "@/features/theme-toggle/ui/ThemeToggle";
 import { Navbar } from "@/widgets/navigation/ui/Navbar";
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: ComponentProps<"a">) => (
-    <a href={typeof href === "string" ? href : ""} {...props}>
+    <a href={href} {...props}>
       {children}
     </a>
   ),
 }));
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/about",
+  usePathname: () => "/cv",
 }));
 
 vi.mock("next-themes", () => ({
-  useTheme: () => ({
-    resolvedTheme: "light",
-    setTheme: vi.fn(),
-    theme: "light",
-  }),
+  useTheme: () => ({ resolvedTheme: "light", setTheme: vi.fn(), theme: "light" }),
 }));
 
 const navLinks: NavLink[] = [
-  { href: "/", label: "Home", group: "primary" },
-  { href: "/projects", label: "Projects", group: "primary" },
-  { href: "/about", label: "About", group: "secondary" },
+  { href: "/#projects", label: "Projects", group: "primary" },
+  { href: "/#contact", label: "Contact", group: "primary" },
   { href: "/cv", label: "CV", group: "secondary" },
 ];
 
 const social: Record<string, SocialLink> = {
   github: { url: "https://github.com/example", label: "GitHub" },
-  linkedin: { url: "https://linkedin.com/in/example", label: "LinkedIn" },
 };
 
-function renderNavbar() {
-  render(
-    <>
-      <Navbar navLinks={navLinks} social={social} />
-      <ThemeToggle />
-    </>,
-  );
-}
+const menuButton = () => screen.getByRole("button", { name: "Menu" });
+const queryMenu = () => screen.queryByRole("dialog", { name: "Mobile navigation" });
 
-async function openMenu() {
-  fireEvent.click(screen.getByRole("button", { name: /open navigation menu/i }));
-  await screen.findByRole("dialog", { name: /mobile navigation/i });
-  await waitFor(() => {
-    expect(document.body.style.overflow).toBe("hidden");
-    expect(document.body.dataset.mobileNavOpen).toBe("true");
-  });
+function openMenu() {
+  fireEvent.click(menuButton());
+  return within(screen.getByRole("dialog", { name: "Mobile navigation" }));
 }
 
 async function expectMenuClosed() {
-  await waitFor(() => {
-    expect(screen.queryByRole("dialog", { name: /mobile navigation/i })).not.toBeInTheDocument();
-    expect(document.body.style.overflow).toBe("");
-    expect(document.body.dataset.mobileNavOpen).toBeUndefined();
-  });
+  await waitFor(() => expect(queryMenu()).not.toBeInTheDocument());
+  expect(document.body.style.overflow).toBe("");
+  expect(screen.getByRole("banner")).not.toHaveAttribute("inert");
 }
 
 afterEach(() => {
   cleanup();
-  document.body.style.overflow = "";
-  delete document.body.dataset.mobileNavOpen;
+  document.body.innerHTML = "";
+  window.history.replaceState(null, "", "/");
 });
 
-describe("Navbar mobile navigation", () => {
-  it("shows a single close control and marks the body as open", async () => {
-    renderNavbar();
+describe("Navbar", () => {
+  it("marks the page you are on", () => {
+    render(<Navbar navLinks={navLinks} social={social} />);
 
-    await openMenu();
-
-    expect(document.querySelector("header")).toHaveAttribute("aria-hidden", "true");
-    expect(screen.queryByRole("button", { name: /open navigation menu/i })).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /close navigation menu/i })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "CV" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Projects" })).not.toHaveAttribute("aria-current");
   });
 
-  it("closes from the drawer close button and restores body state", async () => {
-    renderNavbar();
+  it("scrolls to a section that is already on the page instead of leaving it", () => {
+    const section = document.createElement("section");
+    section.id = "contact";
+    section.scrollIntoView = vi.fn();
+    document.body.append(section);
+    render(<Navbar navLinks={navLinks} social={social} />);
 
-    await openMenu();
-    fireEvent.click(screen.getByRole("button", { name: /close navigation menu/i }));
+    const stayedOnPage = !fireEvent.click(screen.getByRole("link", { name: "Contact" }));
+    const leftThePage = fireEvent.click(screen.getByRole("link", { name: "Projects" }));
+
+    expect(stayedOnPage).toBe(true);
+    expect(section.scrollIntoView).toHaveBeenCalledOnce();
+    expect(window.location.hash).toBe("#contact");
+    expect(leftThePage).toBe(true);
+  });
+
+  it("holds the page still and moves focus into the menu while it is open", () => {
+    render(<Navbar navLinks={navLinks} social={social} />);
+
+    const menu = openMenu();
+
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(document.querySelector("header")).toHaveAttribute("inert");
+    expect(menu.getByRole("button", { name: "Close" })).toHaveFocus();
+  });
+
+  it("keeps Tab inside the open menu", () => {
+    render(<Navbar navLinks={navLinks} social={social} />);
+    const menu = openMenu();
+    const first = menu.getByRole("button", { name: "Close" });
+    const last = menu.getByRole("link", { name: "GitHub" });
+
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(first).toHaveFocus();
+
+    fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+    expect(last).toHaveFocus();
+  });
+
+  it.each([
+    ["the close button", (menu: ReturnType<typeof within>) => fireEvent.click(menu.getByRole("button", { name: "Close" }))],
+    ["a link", (menu: ReturnType<typeof within>) => fireEvent.click(menu.getByRole("link", { name: "Projects" }))],
+    ["Escape", () => fireEvent.keyDown(document, { key: "Escape" })],
+  ])("closes with %s and hands focus back", async (_, close) => {
+    render(<Navbar navLinks={navLinks} social={social} />);
+
+    close(openMenu());
 
     await expectMenuClosed();
-  });
-
-  it("closes from the backdrop", async () => {
-    renderNavbar();
-
-    await openMenu();
-    fireEvent.click(screen.getByRole("button", { name: /close navigation overlay/i }));
-
-    await expectMenuClosed();
-  });
-
-  it("closes when a mobile navigation link is pressed", async () => {
-    renderNavbar();
-
-    await openMenu();
-    const dialog = screen.getByRole("dialog", { name: /mobile navigation/i });
-    fireEvent.click(within(dialog).getByRole("link", { name: "Projects" }));
-
-    await expectMenuClosed();
-  });
-
-  it("makes floating theme controls non-interactive while the menu is open", async () => {
-    renderNavbar();
-    const themeToggle = await screen.findByRole("button", { name: /theme:/i });
-
-    await openMenu();
-
-    await waitFor(() => {
-      expect(themeToggle).toBeDisabled();
-    });
+    expect(menuButton()).toHaveFocus();
   });
 });

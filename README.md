@@ -1,24 +1,25 @@
 # 🎨 Håvard Hetland Vestbø - Portfolio
 
-A modern, responsive portfolio website built with Next.js 15, showcasing my projects, experience, and skills as a Computer Engineering graduate and Management of Technology student..
+My portfolio, designed as a train journey across Norway: it leaves from the coast at Varhaug, where I grew up, and arrives in Oslo, where I work. Built with Next.js 16 and an ASP.NET Core API.
 
 ## ✨ Features
 
-- **Modern Design**: Clean, professional interface with smooth animations
-- **Responsive Layout**: Optimized for desktop, tablet, and mobile devices
-- **Interactive Animations**: Powered by Framer Motion for engaging user experience
+- **Living landscape**: The hero is a view of the Jæren coast that moves as you scroll and follows the pointer
+- **Day and night**: The sun over the "å" switches the theme, by way of a sunset
+- **Projects on a train**: Each project has a small interactive drawing in its own window
+- **Route map**: My education and work, drawn as a line across a map of Norway
+- **Drawn in code**: Everything except the portrait is drawn on canvas or with CSS, so there are no videos or heavy images
+- **Accessible**: Works with a keyboard and a screen reader, and holds still for visitors who prefer reduced motion
 - **Type Safety**: Built with TypeScript for robust development
-- **Performance Optimized**: Next.js 15 with Turbopack for fast development and builds
-- **Dark Theme**: Elegant dark theme with custom color palette
 - **SEO Ready**: Meta tags and structured data for better search visibility
 
 ## 🛠️ Tech Stack
 
-- **Framework**: [Next.js 15](https://nextjs.org/) with App Router
+- **Framework**: [Next.js 16](https://nextjs.org/) with App Router
 - **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS 4](https://tailwindcss.com/)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
-- **Icons**: [Lucide React](https://lucide.dev/) & [React Icons](https://react-icons.github.io/react-icons/)
+- **Styling**: CSS Modules and [Tailwind CSS 4](https://tailwindcss.com/)
+- **Animations**: Canvas and [Framer Motion](https://www.framer.com/motion/)
+- **Icons**: [React Icons](https://react-icons.github.io/react-icons/)
 - **Development**: Turbopack for fast builds
 - **Deployment**: Ready for Vercel deployment
 
@@ -33,7 +34,7 @@ portfolio/
 │   ├── tests/                       # Backend xUnit tests
 │   ├── Dockerfile                   # Production container image for Render/Azure/etc.
 │   └── Portfolio.Api.csproj         # .NET project file
-├── my-portfolio/                    # Next.js 15 frontend application
+├── my-portfolio/                    # Next.js 16 frontend application
 │   ├── src/
 │   │   ├── app/                     # Next.js app router pages
 │   │   ├── entities/                # Domain models and API clients
@@ -101,6 +102,16 @@ Backend data is organized by domain under `backend/Data/Seeds/`:
 - `SkillsSeed.cs`
 - `CoursesSeed.cs`
 
+### Journey map
+
+Experience and education entries that have a `Location` become stops on the map, in the order they started. `Summary` is the sentence shown at the stop. The map knows the coordinates of the places listed in [norway.ts](my-portfolio/src/widgets/home/lib/norway.ts), so add new ones there.
+
+### Project drawings
+
+The drawings are matched to projects by `Id` in [scenes/index.ts](my-portfolio/src/entities/project/scenes/index.ts). A project without one gets a window with the passing landscape instead.
+
+### Site URL
+
 The site URL returned from the backend is configured via `Portfolio:SiteUrl` in appsettings, or `Portfolio__SiteUrl` as an environment variable in production.
 
 ## 📚 Available Scripts
@@ -137,11 +148,11 @@ Operational endpoint:
 
 ## 🎯 Pages
 
-- **Homepage** (`/`) - Hero section, featured projects, and contact
-- **About** (`/about`) - Detailed personal and professional information
-- **Projects** (`/projects`) - Comprehensive project showcase
-- **Courses** (`/courses`) - Educational background and certifications
-- **CV** (`/cv`) - Professional resume and experience
+- **Homepage** (`/`) - The journey: landscape, projects, about, route map, skills and contact
+- **About** (`/about`) - Background, how I like to work, and jobs outside software
+- **Projects** (`/projects`) - Every project in detail, with its interactive drawing
+- **Courses** (`/courses`) - Courses by semester, with filters for degree and subject
+- **CV** (`/cv`) - Experience, education and skills, ready to print or save as PDF
 
 ## 🌐 Deployment
 
@@ -152,6 +163,8 @@ The frontend can be deployed on [Vercel](https://vercel.com/), but the ASP.NET C
 3. Set `Portfolio__SiteUrl=https://your-domain.com` on the backend host.
 4. Set `PORTFOLIO_API_BASE_URL=https://your-backend-domain.com` in the Vercel project for `my-portfolio/`.
 5. Deploy the Next.js frontend from `my-portfolio/`.
+
+When a change touches both, deploy the backend first, so the frontend never asks for fields the API does not have yet.
 
 Vercel does not run the ASP.NET Core backend folder for you. If the backend URL is missing or unreachable, the frontend now fails clearly instead of serving a second copy of the portfolio data.
 

@@ -1,0 +1,229 @@
+.hero {
+  position: relative;
+  background: var(--ground);
+  color: var(--ground-ink);
+}
+
+.stage {
+  height: 100svh;
+  min-height: 460px;
+  /* As wide as the page, unless that would push it up into the header. */
+  --name-size: min((100vw - 2 * var(--gutter)) / 3.83, (65svh - var(--header) - 16px) / 0.8);
+}
+
+.name {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc((1 - var(--shore)) * 100% - 0.075em);
+  left: var(--gutter);
+  color: color-mix(in oklab, #d3e6e9 var(--n), #ffffff);
+  font-family: var(--font-saira), "Arial Narrow", sans-serif;
+  font-size: var(--name-size);
+  font-stretch: 50%;
+  font-weight: 900;
+  line-height: 0.75;
+  pointer-events: none;
+  user-select: none;
+}
+
+.letters {
+  display: flex;
+  justify-content: space-between;
+}
+
+.word {
+  white-space: nowrap;
+}
+
+/* The name comes up from behind the hills. */
+.letter {
+  position: relative;
+  display: inline-block;
+  animation: rise 1250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(180ms + var(--i) * 55ms);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(112%);
+  }
+}
+
+/* At this weight the slash stops at the bowl, and the hills hide its foot. Carry it through. */
+.slashed::after {
+  content: "";
+  position: absolute;
+  bottom: 0.1em;
+  left: 50%;
+  width: 0.05em;
+  height: 0.42em;
+  background: currentColor;
+  transform: translateX(-50%) rotate(22deg);
+}
+
+/* A point on the baseline that the sun and moon are placed from. */
+.slot {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+  z-index: -1;
+}
+
+.sunrise {
+  position: absolute;
+  bottom: 0.555em;
+  left: -0.15em;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: -0.1em;
+  animation: sunrise 1700ms cubic-bezier(0.2, 0.85, 0.25, 1) 750ms both;
+}
+
+@keyframes sunrise {
+  from {
+    transform: translateY(60svh);
+  }
+}
+
+.sun,
+.moon {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: scale 420ms var(--glide);
+}
+
+.sun {
+  background: radial-gradient(circle at 38% 34%, #ffe9a6, #ffce4f 62%, #ffbf3a);
+  transform: translateY(calc(min(1, var(--night) * 2.1) * 58svh));
+}
+
+.moon {
+  background:
+    radial-gradient(circle at 66% 30%, #d9d2ba 0 9%, transparent 10%),
+    radial-gradient(circle at 34% 58%, #ddd6bf 0 14%, transparent 15%),
+    radial-gradient(circle at 64% 72%, #dcd5bd 0 7%, transparent 8%),
+    #f5efdb;
+  transform: translateY(calc(min(1, (1 - var(--night)) * 2.1) * 58svh));
+}
+
+.sunSwitch {
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.stage:has(.sunSwitch:hover) :is(.sun, .moon) {
+  scale: 1.16;
+}
+
+.stage:has(.sunSwitch:active) :is(.sun, .moon) {
+  scale: 0.94;
+}
+
+.intro {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px clamp(32px, 6vw, 110px);
+  height: calc((1 - 0.735) * 100svh - 14px);
+  min-height: 130px;
+  padding: 14px var(--gutter) 22px;
+  animation: settle 900ms var(--glide) 900ms both;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.lead {
+  max-width: 33ch;
+  font-size: clamp(1.25rem, 2.05vw, 2rem);
+  font-weight: 550;
+  line-height: 1.26;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px 32px;
+}
+
+.status {
+  color: var(--ground-soft);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.status strong {
+  display: block;
+  color: var(--ground-ink);
+  font-weight: 650;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .stage {
+    --horizon: 0.47;
+    --shore: 0.565;
+    --rail: 0.64;
+    --name-size: min((100vw - 2 * var(--gutter)) / 1.87, (56.5svh - var(--header) - 16px) / 1.6);
+  }
+
+  .letters {
+    display: block;
+  }
+
+  .word {
+    display: block;
+  }
+
+  .word + .word {
+    margin-top: 0.035em;
+  }
+
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    height: calc((1 - 0.64) * 100svh - 18px);
+    padding-bottom: 28px;
+  }
+
+  .aside {
+    justify-content: flex-start;
+  }
+}
+
+/* Small phones: a little less sky, a little more room for the words. */
+@media (max-aspect-ratio: 4/5) and (max-height: 760px) {
+  .stage {
+    --horizon: 0.43;
+    --shore: 0.525;
+    --rail: 0.6;
+    --name-size: min((100vw - 2 * var(--gutter)) / 1.87, (52.5svh - var(--header) - 16px) / 1.6);
+  }
+
+  .intro {
+    gap: 12px;
+    height: calc((1 - 0.6) * 100svh - 18px);
+    padding-bottom: 20px;
+  }
+
+  .lead {
+    font-size: 1.0625rem;
+  }
+
+  .aside {
+    gap: 12px 24px;
+  }
+}

@@ -1,0 +1,87 @@
+.list {
+  margin: 0;
+  padding: 0 0 clamp(80px, 11vw, 170px);
+  list-style: none;
+}
+
+.project {
+  position: relative;
+  display: grid;
+  gap: 40px clamp(32px, 5vw, 88px);
+  padding-block: clamp(36px, 5vw, 76px);
+  scroll-margin-top: var(--header);
+}
+
+.window {
+  aspect-ratio: 16 / 10;
+}
+
+.details {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+}
+
+.year {
+  color: var(--signal);
+  font-size: 1.5rem;
+}
+
+.details > p:not(.year) {
+  max-width: 54ch;
+}
+
+.links {
+  display: flex;
+  gap: 28px;
+}
+
+.links a {
+  text-transform: capitalize;
+}
+
+@media (min-width: 901px) {
+  .project {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    padding-left: 92px;
+  }
+
+  /* The line runs from one project to the next. */
+  .project::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 20px;
+    width: 9px;
+    background: var(--signal);
+  }
+
+  .project:first-child::before {
+    top: 50%;
+    border-radius: 9px 9px 0 0;
+  }
+
+  .project:last-child::before {
+    bottom: 50%;
+    border-radius: 0 0 9px 9px;
+  }
+
+  .project::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 24.5px;
+    width: 32px;
+    height: 32px;
+    border: 7px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+    translate: -50% -50%;
+  }
+
+  .project:target::after {
+    background: var(--sun);
+  }
+}

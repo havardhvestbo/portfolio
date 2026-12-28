@@ -12,7 +12,9 @@ internal static class EducationSeed
             Degree = "Master’s Degree in Management of Technology",
             Institution = "Norwegian University of Science and Technology (NTNU)",
             Period = "2024-08 – 2026-06",
-            Description = "Fokus på teknologi- og forretningsutvikling, strategi og innovasjon."
+            Description = "Focused on technology and business development, strategy, and innovation.",
+            Location = "Trondheim",
+            Summary = "Moved my focus from how software is built to why it matters for people and organisations."
         },
         new()
         {
@@ -20,7 +22,9 @@ internal static class EducationSeed
             Degree = "Bachelor’s Degree in Computer Engineering – Application Development",
             Institution = "Norwegian University of Science and Technology (NTNU)",
             Period = "2021-08 – 2024-06",
-            Description = "Full‑stack fokus med frontend, backend og databaser."
+            Description = "Focused on full-stack application development across frontend, backend, and databases.",
+            Location = "Ålesund",
+            Summary = "Learned to build applications end to end, from the interface to the database."
         }
     ];
 }

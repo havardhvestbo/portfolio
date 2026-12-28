@@ -1,21 +1,19 @@
 import Link from "next/link";
+import { Landscape } from "@/shared/ui/Landscape";
+import styles from "./not-found.module.css";
 
 export default function NotFound() {
   return (
-    <div className="editorial-section">
-      <div className="editorial-container">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="section-kicker">404</p>
-          <h1 className="mt-6 font-serif text-5xl leading-tight tracking-[-0.02em] text-foreground">
-            This page doesn&apos;t exist
-          </h1>
-          <p className="mt-5 text-[1.0625rem] leading-8 text-copy">
-            The route may have moved, or the link may no longer be current.
-          </p>
-          <Link href="/" className="editorial-button-primary mt-10">
-            Go home
-          </Link>
+    <div data-surface="sky" className={styles.lost}>
+      <Landscape className={styles.view} start={5200} cruise={60} />
+      <div className={styles.message}>
+        <div>
+          <h1 className="display display-lg">This page doesn’t exist</h1>
+          <p className="mt-3">The address may have changed, or there’s a typo in it.</p>
         </div>
+        <Link href="/" className="button button-sun">
+          Go to the start
+        </Link>
       </div>
     </div>
   );

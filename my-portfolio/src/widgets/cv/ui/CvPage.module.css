@@ -1,0 +1,161 @@
+.headline {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+
+.part {
+  display: grid;
+  gap: 32px clamp(32px, 5vw, 90px);
+  padding-block: clamp(44px, 5.5vw, 88px);
+  border-top: 2px solid var(--rule);
+}
+
+.part:last-child {
+  padding-bottom: clamp(80px, 11vw, 170px);
+}
+
+.stops {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 10px;
+  width: 8px;
+  border-radius: 8px;
+  background: var(--paper-deep);
+}
+
+.travelled {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: var(--signal);
+  transform-origin: top;
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  gap: 6px clamp(24px, 3vw, 56px);
+  padding: 0 0 clamp(36px, 3.6vw, 60px) 60px;
+}
+
+.stop:last-child {
+  padding-bottom: 0;
+}
+
+.stop::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border: 6px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.now::before {
+  background: var(--sun);
+}
+
+.period {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.now .period {
+  color: var(--ink);
+}
+
+.where {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.what {
+  max-width: 62ch;
+  margin-top: 14px;
+}
+
+.with {
+  max-width: 62ch;
+  margin-top: 10px;
+  color: var(--ink-soft);
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 40px 36px;
+}
+
+.skills ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skills li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 8px;
+  border-bottom: 2px solid var(--rule);
+}
+
+.skills li span {
+  color: var(--ink-soft);
+}
+
+@media (min-width: 901px) {
+  .part {
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+  }
+
+  .part > h2 {
+    position: sticky;
+    top: calc(var(--header) + 28px);
+    align-self: start;
+  }
+
+  .stop {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+
+  .period {
+    padding-top: 3px;
+  }
+}
+
+@media print {
+  .part {
+    grid-template-columns: 34mm 1fr;
+    gap: 6mm;
+    padding-block: 6mm;
+  }
+
+  .part > h2 {
+    position: static;
+    font-size: 16pt;
+  }
+
+  .stop {
+    padding: 0 0 5mm;
+    grid-template-columns: 34mm 1fr;
+    break-inside: avoid;
+  }
+
+  .stop::before,
+  .track {
+    display: none;
+  }
+}

@@ -6,15 +6,14 @@ internal static class SiteConfigSeed
 {
     public static SiteConfig Create(string siteUrl) => new()
     {
-        Name = "Håvard",
-        Description = "Editorial portfolio for Håvard Vestbø: projects, experience, and contact.",
+        Name = "Håvard Vestbø — Full-Stack Developer",
+        Description = "Håvard Hetland Vestbø is a full-stack developer at Bouvet in Oslo. Explore frontend and full-stack projects, his career path, and how to get in touch.",
         Url = NormalizeSiteUrl(siteUrl),
-        OgImage = "/og-image.jpg",
         Colors = new SiteColors
         {
-            Primary = "#8B6914",
-            Background = "#F5F0E8",
-            Foreground = "#2C2418"
+            Primary = "#E2412A",
+            Background = "#EEF5F6",
+            Foreground = "#12343B"
         },
         Social = new Dictionary<string, string>
         {
