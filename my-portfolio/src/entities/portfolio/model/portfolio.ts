@@ -90,6 +90,9 @@ export interface Experience {
   company: string;
   period: string;
   description: string;
+  /** City or village. Entries that have one become stops on the journey map. */
+  location?: string;
+  summary?: string;
   technologies?: string[];
   type: ExperienceType;
 }
@@ -100,6 +103,8 @@ export interface Education {
   institution: string;
   period: string;
   description?: string;
+  location?: string;
+  summary?: string;
   gpa?: string;
 }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { DM_Sans, JetBrains_Mono, Playfair_Display } from "next/font/google";
+import { Saira, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/app/providers/ThemeProvider";
+import { AppProviders } from "@/app/providers/AppProviders";
 import {
   getNavigation,
   getPersonalInfo,
@@ -9,32 +9,29 @@ import {
   loadPortfolioData,
 } from "@/entities/portfolio/api/portfolio-api";
 import type { NavLink, SocialLink } from "@/entities/portfolio/model/portfolio";
-import { ThemeToggle } from "@/features/theme-toggle/ui/ThemeToggle";
 import { Footer } from "@/widgets/footer/ui/Footer";
 import { Navbar } from "@/widgets/navigation/ui/Navbar";
+import { RouteTransition } from "@/widgets/route-transition/ui/RouteTransition";
 
-const playfair = Playfair_Display({
+// Portfolio content is served by the API at runtime, not frozen into the build output.
+export const dynamic = "force-dynamic";
+
+const saira = Saira({
   subsets: ["latin"],
-  variable: "--font-playfair",
-  weight: ["400", "600"],
+  axes: ["wdth"],
+  variable: "--font-saira",
 });
 
-const dmSans = DM_Sans({
+const schibsted = Schibsted_Grotesk({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
-  weight: ["400", "500"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  weight: ["400", "500"],
+  variable: "--font-schibsted",
 });
 
 const FALLBACK_METADATA: Metadata = {
-  title: { default: "Portfolio", template: "%s | Portfolio" },
-  description: "Frontend for the portfolio website.",
-  metadataBase: new URL("https://example.com"),
+  title: { default: "Håvard Vestbø — Full-Stack Developer", template: "%s | Håvard Vestbø" },
+  description: "Håvard Vestbø is a full-stack developer at Bouvet in Oslo. Explore frontend and full-stack work, his career path, and ways to connect.",
+  metadataBase: new URL("http://localhost:3000"),
+  twitter: { card: "summary_large_image" },
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,6 +40,9 @@ export async function generateMetadata(): Promise<Metadata> {
   if (!siteConfig) {
     return FALLBACK_METADATA;
   }
+
+  // Next uses app/opengraph-image.png unless the API names another image.
+  const images = siteConfig.ogImage ? { images: [siteConfig.ogImage] } : {};
 
   return {
     title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
@@ -54,12 +54,13 @@ export async function generateMetadata(): Promise<Metadata> {
       url: siteConfig.url,
       siteName: siteConfig.name,
       type: "website",
-      images: siteConfig.ogImage ? [{ url: siteConfig.ogImage }] : undefined,
+      ...images,
     },
     twitter: {
       card: "summary_large_image",
       title: siteConfig.name,
       description: siteConfig.description,
+      ...images,
     },
   };
 }
@@ -72,24 +73,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const socialLinks: Record<string, SocialLink> = personalInfo?.social ?? {};
 
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
-      <body
-        className={[
-          playfair.variable,
-          dmSans.variable,
-          jetbrainsMono.variable,
-          "grain-shell bg-background text-foreground font-sans antialiased",
-        ].join(" ")}
-      >
-        <ThemeProvider>
+    <html lang="en" data-scroll-behavior="smooth" className={`${saira.variable} ${schibsted.variable}`} suppressHydrationWarning>
+      <body>
+        <AppProviders>
           <a href="#main-content" className="skip-link">Skip to content</a>
           <Navbar navLinks={navLinks} social={socialLinks} />
-          <ThemeToggle />
-          <main id="main-content" className="min-h-screen pt-16">
-            {children}
-          </main>
-          <Footer />
-        </ThemeProvider>
+          <main id="main-content">{children}</main>
+          <Footer personalInfo={personalInfo} />
+          <RouteTransition />
+        </AppProviders>
       </body>
     </html>
   );

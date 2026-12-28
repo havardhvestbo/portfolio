@@ -1,0 +1,90 @@
+/* A porthole with the hero's sun and moon in it. */
+.porthole {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(
+    color-mix(in oklab, #0a1e33 var(--n), #3f97d3),
+    color-mix(in oklab, #235a66 var(--n), #d5ebee)
+  );
+  box-shadow: 0 0 0 2px currentColor;
+  transition: scale 300ms var(--glide);
+}
+
+.porthole:hover {
+  scale: 1.08;
+}
+
+.sun,
+.moon,
+.hill {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.sun,
+.moon {
+  top: 8px;
+  left: 14px;
+  width: 16px;
+  height: 16px;
+}
+
+.sun {
+  background: var(--sun);
+  transform: translateY(calc(min(1, var(--night) * 2.1) * 34px));
+}
+
+.moon {
+  background: #f3ecd6;
+  transform: translateY(calc(min(1, (1 - var(--night)) * 2.1) * 34px));
+}
+
+.hill {
+  left: -8px;
+  bottom: -30px;
+  width: 60px;
+  height: 46px;
+  background: color-mix(in oklab, #0d2e32 var(--n), #4c8f6c);
+}
+
+.choices {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice span {
+  display: block;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.choice input:checked + span {
+  background: var(--sun);
+  color: #12343b;
+}
+
+.choice input:focus-visible + span {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}

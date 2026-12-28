@@ -9,8 +9,8 @@ internal static class ProjectsSeed
         new()
         {
             Id = "bane-nor-client-project",
-            Title = "Bane NOR – Client Project via Bouvet ASA",
-            Description = "Frontend-utvikler i et Bouvet-team på kundeprosjekt hos Bane NOR. Bygget moderne UI med React Router og TypeScript, med fokus på tilgjengelige, vedlikeholdbare og skalerbare komponenter.",
+            Title = "Building better interfaces for Bane NOR",
+            Description = "As a frontend intern at Bouvet, I helped build accessible React Router and TypeScript components for a Bane NOR client project, working closely with designers and backend developers.",
             Featured = true,
             Technologies = ["React", "React Router", "TypeScript"],
             Year = 2024
@@ -18,8 +18,8 @@ internal static class ProjectsSeed
         new()
         {
             Id = "bachelor-thesis",
-            Title = "Bachelor Thesis – Collecting Service for Mobile App Data",
-            Description = "Utviklet en innsamlingstjeneste for data fra mobilapplikasjoner med full-stack integrasjon og sikre API-er.",
+            Title = "A data pipeline for mobile applications",
+            Description = "For my bachelor thesis, I developed a service that collects data from mobile applications, connecting the app, backend, and database through secure APIs.",
             Featured = true,
             Technologies =
             [
@@ -43,8 +43,8 @@ internal static class ProjectsSeed
         new()
         {
             Id = "mobile-stock-app",
-            Title = "Mobile Stock Application",
-            Description = "Lagerstyringsapp for mobil med autentisering, API-integrasjon og sikker backend.",
+            Title = "Inventory in your pocket",
+            Description = "Built a mobile inventory app with Flutter and Spring Boot, covering sign-in, API integration, and stock management in one workflow.",
             Featured = false,
             Technologies =
             [
@@ -63,8 +63,8 @@ internal static class ProjectsSeed
         new()
         {
             Id = "online-webshop",
-            Title = "Online Web Shop Application",
-            Description = "Full-stack nettbutikk med autentisering, sikker REST-API og produksjonsoppsett.",
+            Title = "From storefront to server",
+            Description = "Built and deployed an online shop, from the customer-facing storefront to authentication, a secure REST API, and server configuration.",
             Featured = false,
             Technologies =
             [
@@ -95,8 +95,8 @@ internal static class ProjectsSeed
         new()
         {
             Id = "movemento-game",
-            Title = "Movemento Game (Windows/MacOS/Web)",
-            Description = "Fysikkbasert spill i Unity med kryssplattform-støtte og optimalisert ytelse.",
+            Title = "Movemento: learning through play",
+            Description = "Created a physics-based Unity game for desktop and the web, exploring movement, game feel, and cross-platform performance.",
             Featured = false,
             Technologies =
             [

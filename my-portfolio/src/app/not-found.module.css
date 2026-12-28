@@ -1,0 +1,25 @@
+.lost {
+  position: relative;
+  background: var(--ground);
+  color: var(--ground-ink);
+}
+
+.view {
+  height: 100svh;
+  min-height: 560px;
+  --horizon: 0.5;
+  --shore: 0.6;
+  --rail: 0.7;
+}
+
+.message {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  height: calc((1 - 0.7) * 100% - 14px);
+  padding: 0 var(--gutter);
+}

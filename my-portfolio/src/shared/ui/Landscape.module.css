@@ -1,0 +1,18 @@
+.host {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  /* Where things sit, as a share of the height. The painter reads these on resize. */
+  --horizon: 0.55;
+  --shore: 0.65;
+  --rail: 0.735;
+}
+
+.far,
+.near {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

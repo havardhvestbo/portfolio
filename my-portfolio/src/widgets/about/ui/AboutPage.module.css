@@ -1,0 +1,153 @@
+.intro {
+  padding-block: calc(var(--header) + clamp(24px, 4vw, 64px)) clamp(80px, 10vw, 160px);
+}
+
+.introLayout {
+  display: grid;
+  gap: clamp(36px, 6vw, 104px);
+}
+
+.story {
+  display: grid;
+  gap: 24px;
+  max-width: 60ch;
+  margin-top: clamp(28px, 3.4vw, 54px);
+  font-size: 1.125rem;
+}
+
+.story p:first-child {
+  font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+  line-height: 1.45;
+}
+
+.values {
+  padding-block: clamp(80px, 10vw, 160px);
+  background: var(--ground);
+  color: var(--ground-ink);
+}
+
+.line {
+  position: relative;
+  display: grid;
+  gap: 34px clamp(24px, 3vw, 52px);
+  margin: clamp(44px, 5vw, 84px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track {
+  position: absolute;
+  background: var(--signal);
+  border-radius: 9px;
+}
+
+.value {
+  position: relative;
+  font-size: clamp(1.25rem, 1.55vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.value::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  border: 7px solid var(--ground-ink);
+  border-radius: 50%;
+  background: var(--ground);
+}
+
+.other {
+  padding-block: clamp(80px, 10vw, 160px);
+  background: var(--paper);
+}
+
+.otherLayout {
+  display: grid;
+  gap: 32px clamp(32px, 6vw, 110px);
+}
+
+.jobs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jobs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 24px;
+  padding-block: 20px;
+  border-bottom: 2px solid var(--rule);
+}
+
+.jobs li:first-child {
+  padding-top: 0;
+}
+
+.jobs span {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px) {
+  .track {
+    top: 14px;
+    bottom: 40px;
+    left: 11px;
+    width: 8px;
+    transform-origin: top;
+  }
+
+  .value {
+    padding: 0 0 0 54px;
+  }
+
+  .value::before {
+    top: 0;
+    left: 0;
+  }
+}
+
+@media (min-width: 901px) {
+  .introLayout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+
+  .seat {
+    position: sticky;
+    top: calc(var(--header) + 24px);
+    align-self: start;
+    justify-self: end;
+    width: min(100%, (100svh - var(--header) - 72px) * 0.833);
+  }
+
+  .line {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .track {
+    top: 11px;
+    right: 0;
+    left: 0;
+    height: 8px;
+    transform-origin: left;
+  }
+
+  .value {
+    padding-top: 58px;
+  }
+
+  .value::before {
+    top: 0;
+    left: 0;
+  }
+
+  .otherLayout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}

@@ -1,0 +1,127 @@
+@property --punch {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: -1px;
+}
+
+.ticket {
+  --stub: 148px;
+  --notch: 13px;
+  --hole: 44px;
+  --hole-top: 42%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  width: min(100%, 640px);
+  color: #12343b;
+  filter: drop-shadow(0 18px 26px rgb(10 18 44 / 0.34));
+}
+
+.address,
+.stub {
+  background: #fdf6e6;
+}
+
+.address {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 26px 26px 24px 32px;
+  border-radius: 18px 0 0 18px;
+  mask: radial-gradient(circle at 100% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+}
+
+.address span {
+  color: #456269;
+  font-size: 1rem;
+}
+
+.address strong {
+  overflow-wrap: anywhere;
+  font-family: var(--font-saira), "Arial Narrow", sans-serif;
+  font-size: clamp(1.625rem, 2.7vw, 2.625rem);
+  font-stretch: 58%;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.address:hover strong {
+  text-decoration: underline 3px;
+  text-underline-offset: 6px;
+}
+
+/* The part the conductor punches. */
+.stub {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 22px;
+  border-radius: 0 18px 18px 0;
+  font-weight: 650;
+  transform-origin: 0 100%;
+  transition:
+    --punch 240ms cubic-bezier(0.3, 1.8, 0.5, 1),
+    rotate 420ms var(--glide),
+    translate 420ms var(--glide);
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 0 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 50% var(--hole-top), transparent var(--punch), #000 calc(var(--punch) + 0.5px));
+  mask-composite: intersect;
+}
+
+.stub::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--notch) + 6px);
+  bottom: calc(var(--notch) + 6px);
+  left: -1px;
+  border-left: 3px dotted #b9c9c6;
+}
+
+.stub::after {
+  content: "";
+  position: absolute;
+  top: var(--hole-top);
+  left: 50%;
+  width: var(--hole);
+  height: var(--hole);
+  border: 2px dashed #9db3b2;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.stub:hover,
+.stub[data-punched] {
+  rotate: 3deg;
+  translate: 5px 2px;
+}
+
+.stub[data-punched] {
+  --punch: calc(var(--hole) / 2);
+}
+
+.stub[data-punched]::after {
+  border-color: transparent;
+}
+
+@media (max-width: 520px) {
+  .ticket {
+    --stub: 98px;
+    --hole: 34px;
+    --hole-top: 36%;
+  }
+
+  .stub {
+    padding-bottom: 14px;
+  }
+
+  .address {
+    padding: 22px 12px 20px 22px;
+  }
+
+  .address strong {
+    font-size: clamp(1rem, 5.8vw, 1.875rem);
+  }
+}

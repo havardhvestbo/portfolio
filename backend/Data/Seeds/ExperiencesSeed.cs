@@ -8,11 +8,24 @@ internal static class ExperiencesSeed
     [
         new()
         {
+            Id = "bouvet-developer",
+            Title = "Developer",
+            Company = "Bouvet ASA",
+            Period = "2026-08 – Present",
+            Description = "Working as a developer at Bouvet in Oslo, bringing together engineering, collaboration, and a focus on useful digital experiences.",
+            Location = "Oslo",
+            Summary = "Bringing engineering and product thinking together as a developer.",
+            Type = "work"
+        },
+        new()
+        {
             Id = "bouvet-asa",
             Title = "IT Consultant – Summer Intern (Frontend)",
             Company = "Bouvet ASA",
             Period = "2024-06 – 2024-07",
             Description = "Worked as a frontend developer on a high-profile client project for Bane NOR, based at Bouvet ASA’s Oslo office. Contributed to building accessible, maintainable, and scalable user interfaces using React, React Router, and TypeScript. Collaborated closely with designers and backend developers in an agile environment to ensure a seamless and responsive user experience.",
+            Location = "Oslo",
+            Summary = "Joined a Bouvet team building accessible React and TypeScript interfaces for Bane NOR.",
             Technologies = ["React", "React Router", "TypeScript"],
             Type = "work"
         },
@@ -50,6 +63,8 @@ internal static class ExperiencesSeed
             Company = "Varhaug Samdrift DA",
             Period = "2017-03 – 2020-08",
             Description = "Assisted with daily farm operations including feeding livestock, cleaning facilities, and performing general maintenance. Supported seasonal tasks such as harvesting and equipment upkeep, ensuring smooth farm operations during both weekdays and weekends.",
+            Location = "Varhaug",
+            Summary = "The village I grew up in. I spent more than three years here feeding livestock, fixing equipment and helping with the harvest.",
             Type = "work"
         }
     ];

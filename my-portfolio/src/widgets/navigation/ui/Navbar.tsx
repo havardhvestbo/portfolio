@@ -1,348 +1,181 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
-import type { NavLink as NavItem, SocialLink } from "@/entities/portfolio/model/portfolio";
+import type { NavLink, SocialLink } from "@/entities/portfolio/model/portfolio";
+import { ThemeChoice, ThemeToggle } from "@/features/theme-toggle/ui/ThemeToggle";
+import { useStillness } from "@/shared/lib/use-stillness";
+import { useLinePosition } from "@/widgets/navigation/model/use-line-position";
+import styles from "./Navbar.module.css";
 
 type NavbarProps = {
-  navLinks: NavItem[];
+  navLinks: NavLink[];
   social: Record<string, SocialLink>;
 };
 
-type NavigationLinkProps = {
-  link: NavItem;
-  active: boolean;
-  onClick?: () => void;
-};
+const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled])";
+const SOCIAL_ICONS = { github: FaGithub, linkedin: FaLinkedin } as const;
 
-type DrawerNavigationLinkProps = {
-  link: NavItem;
-  emphasis: "primary" | "secondary";
-  active?: boolean;
-  onClick?: () => void;
-};
+const anchorOf = (href: string) => (href.startsWith("/#") ? href.slice(2) : undefined);
 
-function NavigationLink({ link, active, onClick }: NavigationLinkProps) {
-  return (
-    <Link
-      href={link.href}
-      onClick={onClick}
-      className={[
-        "rounded-full px-3 py-2 text-[13px] uppercase tracking-[0.08em] transition-colors duration-200",
-        active ? "text-primary" : "text-copy hover:text-primary",
-      ].join(" ")}
-    >
-      {link.label}
-    </Link>
-  );
-}
-
-function DrawerNavigationLink({
-  link,
-  emphasis,
-  active = false,
-  onClick,
-}: DrawerNavigationLinkProps) {
-  if (emphasis === "primary") {
-    return (
-      <Link href={link.href} onClick={onClick} className="mobile-nav-primary-link">
-        {link.label}
-      </Link>
-    );
-  }
-
-  return (
-    <Link
-      href={link.href}
-      onClick={onClick}
-      className={[
-        "mobile-nav-secondary-link",
-        active ? "mobile-nav-secondary-link-active" : "",
-      ].join(" ")}
-    >
-      <span>{link.label}</span>
-      <span aria-hidden className="mobile-nav-secondary-link-mark" />
-    </Link>
-  );
+/** Every page ends with the contact section, so an anchor may already be on the page you are on. */
+function followAnchor(event: MouseEvent<HTMLAnchorElement>, href: string) {
+  const target = document.getElementById(anchorOf(href) ?? "");
+  if (!target || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  window.history.pushState(null, "", `#${target.id}`);
+  target.scrollIntoView();
 }
 
 export function Navbar({ navLinks, social }: NavbarProps) {
   const pathname = usePathname();
+  const still = useStillness();
   const [open, setOpen] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
-  const mobileMenuRef = useRef<HTMLDivElement>(null);
-  const lastScrollYRef = useRef(0);
+  const headerRef = useRef<HTMLElement>(null);
+  const stripRef = useRef<HTMLElement>(null);
+  const markerRef = useRef<HTMLSpanElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const currentStop = useLinePosition(stripRef, markerRef, headerRef, pathname);
+  const close = useCallback(() => setOpen(false), []);
 
-  const primaryLinks = useMemo(
-    () => navLinks.filter((link) => link.group === "primary"),
-    [navLinks],
-  );
-  const secondaryLinks = useMemo(
-    () => navLinks.filter((link) => link.group === "secondary"),
-    [navLinks],
-  );
-
-  const openMenu = () => {
-    setIsVisible(true);
-    setOpen(true);
-  };
-
-  const closeMenu = () => {
-    setOpen(false);
-  };
+  const stops = navLinks.filter((link) => link.group === "primary");
+  const pages = navLinks.filter((link) => link.group === "secondary");
 
   useEffect(() => {
-    if (!open) {
-      return;
-    }
+    if (!open) return;
 
     const { body } = document;
+    const menuButton = menuButtonRef.current;
     const originalOverflow = body.style.overflow;
-    const originalMobileNavOpen = body.dataset.mobileNavOpen;
     body.style.overflow = "hidden";
-    body.dataset.mobileNavOpen = "true";
-    const firstFocusable = mobileMenuRef.current?.querySelector<HTMLElement>(
-      "button, a, [tabindex]:not([tabindex='-1'])",
-    );
-    firstFocusable?.focus();
+    menuRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        closeMenu();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+      if (event.key !== "Tab") return;
+      const focusable = [...(menuRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
+      const edge = event.shiftKey ? focusable[0] : focusable[focusable.length - 1];
+      if (document.activeElement === edge) {
+        event.preventDefault();
+        (event.shiftKey ? focusable[focusable.length - 1] : focusable[0])?.focus();
       }
     };
+    const wide = window.matchMedia?.("(min-width: 901px)");
 
-    document.addEventListener("keydown", handleKeyDown);
-
+    document.addEventListener("keydown", onKeyDown);
+    wide?.addEventListener("change", close);
     return () => {
       body.style.overflow = originalOverflow;
-      if (originalMobileNavOpen === undefined) {
-        delete body.dataset.mobileNavOpen;
-      } else {
-        body.dataset.mobileNavOpen = originalMobileNavOpen;
-      }
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", onKeyDown);
+      wide?.removeEventListener("change", close);
+      menuButton?.focus();
     };
-  }, [open]);
-
-  useEffect(() => {
-    lastScrollYRef.current = window.scrollY;
-    let ticking = false;
-
-    const updateVisibility = () => {
-      const currentScrollY = window.scrollY;
-
-      if (currentScrollY <= 24) {
-        setIsVisible(true);
-      } else if (currentScrollY < lastScrollYRef.current) {
-        setIsVisible(true);
-      } else if (currentScrollY > lastScrollYRef.current) {
-        setIsVisible(false);
-      }
-
-      lastScrollYRef.current = currentScrollY;
-      ticking = false;
-    };
-
-    const handleScroll = () => {
-      if (ticking) {
-        return;
-      }
-
-      ticking = true;
-      window.requestAnimationFrame(updateVisibility);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  const github = social.github;
-  const linkedin = social.linkedin;
+  }, [close, open]);
 
   return (
     <>
-      <header
-        aria-hidden={open}
-        className={[
-          "fixed inset-x-0 top-0 z-50 border-b border-border-light/80 bg-[var(--navbar-bg)] backdrop-blur-md transition-[transform,opacity] duration-300 ease-out will-change-transform",
-          open
-            ? "translate-y-0 opacity-0 pointer-events-none"
-            : isVisible
-              ? "translate-y-0 opacity-100"
-              : "-translate-y-full opacity-100",
-        ].join(" ")}
-      >
-        <div className="editorial-container flex h-16 items-center justify-between gap-6">
-          <Link href="/" className="flex shrink-0 items-center gap-1 font-serif text-xl font-semibold tracking-[-0.02em] text-foreground">
-            <span>Håvard</span>
-            <span className="text-primary">.</span>
+      <header ref={headerRef} inert={open} data-surface="sky" className={styles.header}>
+        <div className={styles.bar}>
+          <Link href="/" aria-label="Håvard Vestbø, home" className={styles.brand}>
+            a
           </Link>
 
-          <nav className="hidden flex-1 items-center justify-center gap-2 lg:flex">
-            {primaryLinks.map((link) => (
-              <NavigationLink key={link.href} link={link} active={false} />
-            ))}
+          <nav ref={stripRef} aria-label="Main" className={styles.strip}>
+            {stops.length > 0 && <span aria-hidden="true" className={styles.track} />}
+            <span ref={markerRef} aria-hidden="true" className={styles.marker} style={{ visibility: "hidden" }} />
+            {stops.map((link) => {
+              const anchor = anchorOf(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  data-anchor={anchor}
+                  aria-current={anchor && (anchor === currentStop || pathname === `/${anchor}`) ? "location" : undefined}
+                  onClick={(event) => followAnchor(event, link.href)}
+                  className={styles.stop}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
-            {secondaryLinks.map((link) => (
-              <NavigationLink
-                key={link.href}
-                link={link}
-                active={pathname === link.href}
-              />
+          <div className={styles.side}>
+            {pages.map((link) => (
+              <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} className={styles.page}>
+                {link.label}
+              </Link>
             ))}
-
-            <div className="mx-2 h-6 w-px bg-border-light" />
-
-            <div className="ml-1 flex items-center gap-3 text-muted">
-              {github ? (
-                <Link
-                  href={github.url}
-                  aria-label={github.label}
-                  className="transition-colors duration-200 hover:text-primary"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <FaGithub className="h-4 w-4" />
-                </Link>
-              ) : null}
-              {linkedin ? (
-                <Link
-                  href={linkedin.url}
-                  aria-label={linkedin.label}
-                  className="transition-colors duration-200 hover:text-primary"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <FaLinkedin className="h-4 w-4" />
-                </Link>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 lg:hidden">
-            {open ? (
-              <span aria-hidden className="inline-flex h-10 w-10 shrink-0" />
-            ) : (
-              <button
-                type="button"
-                onClick={openMenu}
-                aria-expanded={false}
-                aria-label="Open navigation menu"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-copy hover:border-primary hover:text-primary"
-              >
-                <Menu className="h-4 w-4" />
-              </button>
-            )}
+            <ThemeToggle />
+            <button ref={menuButtonRef} type="button" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(true)} className={styles.menuButton}>
+              Menu
+            </button>
           </div>
         </div>
       </header>
 
-      {open ? (
-        <div className="mobile-nav-overlay fixed inset-0 z-[80] isolate lg:hidden">
-          <button
-            type="button"
-            aria-label="Close navigation overlay"
-            className="mobile-nav-backdrop fixed inset-0 z-0"
-            onClick={closeMenu}
-          />
-
-          <div
-            ref={mobileMenuRef}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            ref={menuRef}
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
-            className="mobile-nav-sheet fixed inset-y-0 right-0 z-10 flex h-full w-[min(24rem,92vw)] flex-col overflow-y-auto overscroll-contain px-5 pb-6 pt-6 sm:px-6"
+            className={styles.menu}
+            initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
+            animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+            exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
+            transition={{ duration: still ? 0 : 0.45, ease: [0.5, 0, 0.2, 1] }}
           >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="section-kicker">Menu</p>
-                <p className="mt-3 font-serif text-3xl leading-none tracking-[-0.03em] text-foreground">
-                  Navigate
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={closeMenu}
-                aria-label="Close navigation menu"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-copy hover:border-primary hover:text-primary"
-              >
-                <X className="h-4 w-4" />
+            <div className={styles.bar}>
+              <span aria-hidden="true" className={styles.brand}>
+                a
+              </span>
+              <button type="button" onClick={close} className={styles.menuButton}>
+                Close
               </button>
             </div>
 
-            <div className="mt-8 flex flex-1 flex-col">
-              <div>
-                <p className="section-kicker">Navigate</p>
-                <div className="mt-5 space-y-1">
-                  {primaryLinks.map((link) => (
-                    <DrawerNavigationLink
-                      key={link.href}
-                      link={link}
-                      emphasis="primary"
-                      onClick={closeMenu}
-                    />
-                  ))}
-                </div>
-              </div>
+            <nav aria-label="Mobile" style={{ display: "contents" }}>
+              <ul className={styles.route}>
+                {[...stops, ...pages].map((link, index) => (
+                  <li key={link.href} className={link.group === "secondary" ? styles.minor : undefined} style={{ "--i": index } as CSSProperties}>
+                    <Link
+                      href={link.href}
+                      aria-current={pathname === link.href ? "page" : undefined}
+                      onClick={(event) => {
+                        close();
+                        followAnchor(event, link.href);
+                      }}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
-              <div className="mt-8">
-                <p className="section-kicker">Detail Pages</p>
-                <div className="mt-5 space-y-3">
-                  {secondaryLinks.map((link) => (
-                    <DrawerNavigationLink
-                      key={link.href}
-                      link={link}
-                      emphasis="secondary"
-                      active={pathname === link.href}
-                      onClick={closeMenu}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className="mobile-nav-utility">
-                <div className="flex items-center justify-between gap-4">
-                  <p className="section-kicker">Elsewhere</p>
-                  <div className="flex items-center gap-3">
-                    {github ? (
-                      <Link
-                        href={github.url}
-                        aria-label={github.label}
-                        className="mobile-nav-social-link"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <FaGithub className="h-[18px] w-[18px]" />
-                      </Link>
-                    ) : null}
-                    {linkedin ? (
-                      <Link
-                        href={linkedin.url}
-                        aria-label={linkedin.label}
-                        className="mobile-nav-social-link"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <FaLinkedin className="h-[18px] w-[18px]" />
-                      </Link>
-                    ) : null}
-                  </div>
-                </div>
+            <div className={styles.menuFoot}>
+              <ThemeChoice />
+              <div className={styles.socials}>
+                {Object.entries(social).map(([key, { url, label }]) => {
+                  const Icon = SOCIAL_ICONS[key as keyof typeof SOCIAL_ICONS];
+                  return (
+                    <a key={key} href={url} target="_blank" rel="noopener noreferrer">
+                      {Icon ? <Icon aria-hidden="true" /> : null}
+                      {label}
+                    </a>
+                  );
+                })}
               </div>
             </div>
-          </div>
-        </div>
-      ) : null}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
